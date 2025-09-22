@@ -1,0 +1,24 @@
+YouMatter Chatbot
+
+
+
+from transformers import pipeline
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+# Load a pre-trained chatbot model
+chatbot = pipeline("text-generation", model="microsoft/DialoGPT-medium")
+
+@app.route("/chat", methods=["POST"])
+def chat():
+    user_input = request.json.get("message")
+    if not user_input:
+        return jsonify({"response": "Please provide a message"}), 400
+    
+    # Generate a response
+    response = chatbot(user_input, max_length=100, num_return_sequences=1)
+    return jsonify({"response": response[0]["generated_text"]})
+
+if __name__ == "__main__":
+    app.run(debug=True)

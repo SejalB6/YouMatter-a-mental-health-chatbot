@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouMatter Chatbot</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600&family=Quicksand:wght@300;400;500&display=swap');
+
+        /* Background fade-in effect */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: url('https://i.pinimg.com/736x/8f/65/47/8f65473877435d022d788e806ee496c8.jpg') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            opacity: 0;
+            animation: fadeBg 2s ease-in-out forwards;
+        }
+
+        @keyframes fadeBg {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Chat box is always centered and does not move */
+        .chat-box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 228, 196, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            width: 350px;
+            text-align: center;
+        }
+
+        h2 {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            color: #7D4E57;
+        }
+
+        /* Chat messages */
+        .messages {
+            height: 280px;
+            overflow-y: auto;
+            border-radius: 10px;
+            padding: 10px;
+            background: #FFF5E1;
+            text-align: left;
+        }
+
+        .user-message, .bot-message {
+            max-width: 80%;
+            padding: 10px;
+            border-radius: 15px;
+            margin: 5px 0;
+            word-wrap: break-word;
+            opacity: 0;
+            animation: fadeInMessage 0.5s ease-in-out forwards;
+        }
+
+        /* Messages fade in */
+        @keyframes fadeInMessage {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .user-message {
+            background-color: #FFCCB5;
+            color: white;
+            text-align: right;
+            align-self: flex-end;
+        }
+
+        .bot-message {
+            background-color: #FFDAB9;
+            color: #5D4037;
+            text-align: left;
+            align-self: flex-start;
+        }
+
+        /* Input box */
+        .input-box {
+            margin-top: 15px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .input-box input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 20px;
+            font-size: 15px;
+            background: #FFEBCC;
+            color: #5D4037;
+            outline: none;
+            border: none;
+        }
+
+        .input-box button {
+            padding: 10px 14px;
+            background-color: #C4876A;
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            border: none;
+            transition: 0.3s ease;
+        }
+
+        .input-box button:hover {
+            background-color: #A86A58;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-box">
+        <h2>YouMatter 🌿</h2>
+        <p>You're safe here. I'm here to listen. 🤍</p>
+        <div class="messages" id="chatBox"></div>
+        <div class="input-box">
+            <input type="text" id="userInput" placeholder="How are you feeling today?" onkeydown="if(event.key==='Enter') sendMessage();">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+        <p style="font-size: 12px; color: #7D4E57; margin-top: 10px;">🌸 One step at a time. You're doing great. 🌸</p>
+    </div>
+
+    <script>
+        function sendMessage() {
+            let userInput = document.getElementById("userInput").value.trim();
+            if (!userInput) return;
+
+            let chatBox = document.getElementById("chatBox");
+            let userMsg = document.createElement("p");
+            userMsg.className = "user-message";
+            userMsg.innerHTML = `<strong>You:</strong> ${userInput}`;
+            chatBox.appendChild(userMsg);
+
+            fetch("http://127.0.0.1:5000/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: userInput })
+            })
+            .then(response => response.json())
+            .then(data => {
+                let botMsg = document.createElement("p");
+                botMsg.className = "bot-message";
+                botMsg.innerHTML = `<strong>Bot:</strong> ${data.response}`;
+                chatBox.appendChild(botMsg);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            });
+
+            document.getElementById("userInput").value = "";
+        }
+    </script>
+</body>
+</html>
+
